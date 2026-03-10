@@ -1,0 +1,81 @@
+\documentclass[\VAR{font_size}pt]{article}
+\usepackage[a4paper,\VAR{orientation},margin=8mm]{geometry}
+\usepackage{multicol}
+\usepackage{amsmath, amssymb, mathtools}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+
+\ifdefined\pdfoutput
+\pdfcompresslevel=9
+\fi
+
+\BLOCK{ if code_style == "listings" }
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  columns=flexible,
+  breaklines=true,
+  keepspaces=true,
+  keywordstyle=\color{blue!70!black},
+  commentstyle=\color{green!40!black},
+  stringstyle=\color{orange!50!black},
+}
+\BLOCK{ endif }
+
+\BLOCK{ if code_style == "minted" }
+\usepackage{minted}
+\setminted{fontsize=\footnotesize, breaklines=true}
+\BLOCK{ endif }
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.25em}
+
+\begin{document}
+\begin{multicols}{\VAR{columns}}
+\raggedright
+
+\BLOCK{ for section in sections }
+\BLOCK{ if section.level == 2 }
+\subsection*{\VAR{section.heading | latex_escape}}
+\BLOCK{ else }
+\subsubsection*{\VAR{section.heading | latex_escape}}
+\BLOCK{ endif }
+
+\BLOCK{ for block in section.blocks }
+\BLOCK{ if block.type == "para" }
+\VAR{block.text | latex_escape}
+
+\BLOCK{ elif block.type == "math" }
+\[
+\VAR{block.latex}
+\]
+
+\BLOCK{ elif block.type == "code" and code_style == "minted" }
+\begin{minted}{\VAR{block.lang}}
+\VAR{block.content}
+\end{minted}
+
+\BLOCK{ elif block.type == "code" and code_style == "listings" }
+\begin{lstlisting}[language=\VAR{block.lang}]
+\VAR{block.content}
+\end{lstlisting}
+
+\BLOCK{ elif block.type == "code" }
+\begin{verbatim}
+\VAR{block.content}
+\end{verbatim}
+
+\BLOCK{ elif block.type == "figure" and not no_images }
+\begin{center}
+\includegraphics[width=\columnwidth,keepaspectratio]{\VAR{block.path}}
+\end{center}
+\BLOCK{ endif }
+\BLOCK{ endfor }
+
+\BLOCK{ endfor }
+
+\end{multicols}
+\end{document}
